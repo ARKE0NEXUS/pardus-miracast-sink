@@ -1,3 +1,11 @@
+pardus-miracast-sink (0.1.1-1) unstable; urgency=medium
+
+  * Talk to the Wi-Fi Direct helper over a Unix socket instead of Polkit.
+  * The window opens the RTSP stream when a peer is ready or from Direct Connect.
+  * Drop the custom GTK CSS so the Pardus theme is left alone.
+
+ -- Pardus Community <dev@pardus.org.tr>  Thu, 17 Dec 2026 19:40:00 +0300
+
 pardus-miracast-sink (0.1.0-1) unstable; urgency=medium
 
   * Initial release: NetworkManager-compatible Wi-Fi Display (Miracast) WFD-Sink

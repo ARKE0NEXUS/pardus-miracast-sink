@@ -1,22 +1,19 @@
-"""Unprivileged P2P controller managing the Polkit-elevated WFD daemon."""
+"""GTK-side client for the Wi-Fi Direct helper.
+
+Connects to the helper's Unix socket. Does not start RTSP; the window does
+that with open_rtsp() once the helper reports a peer address.
+"""
 
 import json
-import os
-from pathlib import Path
-import subprocess
+import socket
 import threading
 from typing import Callable, Optional
 
+from p2p.control_socket import pop_lines, socket_path, write_message
 from p2p.nm_coexistence import WifiInterfaceInfo, detect_wifi_interfaces
 
 
-INSTALLED_DAEMON = Path("/usr/libexec/pardus-miracast-sink/wfd_p2p_daemon.py")
-DEV_DAEMON = Path(__file__).resolve().parent / "wfd_p2p_daemon.py"
-
-
 class P2pController:
-    """Spawns and exchanges JSON events with `wfd_p2p_daemon.py` via pkexec."""
-
     def __init__(
         self,
         on_event: Optional[Callable[[dict], None]] = None,
@@ -24,8 +21,8 @@ class P2pController:
     ) -> None:
         self._on_event = on_event
         self._on_exit = on_exit
-        self._proc: Optional[subprocess.Popen] = None
-        self._reader_thread: Optional[threading.Thread] = None
+        self._sock: Optional[socket.socket] = None
+        self._reader: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
     @staticmethod
@@ -34,17 +31,7 @@ class P2pController:
 
     @property
     def is_running(self) -> bool:
-        return self._proc is not None and self._proc.poll() is None
-
-    def _daemon_command(self) -> list[str]:
-        if INSTALLED_DAEMON.is_file():
-            daemon_path = str(INSTALLED_DAEMON)
-        else:
-            daemon_path = str(DEV_DAEMON)
-
-        if os.geteuid() == 0:
-            return ["/usr/bin/python3", daemon_path]
-        return ["pkexec", daemon_path]
+        return self._sock is not None
 
     def start(
         self,
@@ -56,21 +43,8 @@ class P2pController:
         auto_accept: bool = True,
         autonomous_go: bool = False,
     ) -> None:
-        if not self.is_running:
-            cmd = self._daemon_command()
-            self._proc = subprocess.Popen(
-                cmd,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                bufsize=1,
-            )
-            self._reader_thread = threading.Thread(
-                target=self._read_loop, name="wfd-daemon-reader", daemon=True
-            )
-            self._reader_thread.start()
-
+        if not self.is_running and not self._connect():
+            return
         self.send_command(
             {
                 "cmd": "start",
@@ -86,11 +60,11 @@ class P2pController:
 
     def send_command(self, payload: dict) -> bool:
         with self._lock:
-            if not self.is_running or self._proc.stdin is None:
+            sock = self._sock
+            if sock is None:
                 return False
             try:
-                self._proc.stdin.write(json.dumps(payload, ensure_ascii=False) + "\n")
-                self._proc.stdin.flush()
+                write_message(sock, payload)
                 return True
             except OSError:
                 return False
@@ -107,34 +81,72 @@ class P2pController:
         self.send_command({"cmd": "set_session_busy", "busy": busy})
 
     def stop(self) -> None:
-        if self.is_running:
-            self.send_command({"cmd": "quit"})
-            try:
-                self._proc.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                self._proc.terminate()
-        self._proc = None
+        if self._sock is None:
+            return
+        self.send_command({"cmd": "stop"})
+        self._close()
+
+    def _connect(self) -> bool:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(3)
+        try:
+            sock.connect(socket_path())
+        except PermissionError as exc:
+            sock.close()
+            self._fail("forbidden", str(exc))
+            return False
+        except OSError as exc:
+            sock.close()
+            self._fail("service_down", str(exc))
+            return False
+        sock.settimeout(None)
+        self._sock = sock
+        self._reader = threading.Thread(target=self._read_loop, name="wfd-control", daemon=True)
+        self._reader.start()
+        return True
+
+    def _fail(self, code: str, message: str) -> None:
+        if self._on_event:
+            self._on_event({"event": "error", "code": code, "message": message})
 
     def _read_loop(self) -> None:
-        proc = self._proc
-        if proc is None or proc.stdout is None:
-            return
+        sock = self._sock
+        buf = bytearray()
         try:
-            for line in proc.stdout:
-                line = line.strip()
-                if not line:
-                    continue
+            while sock is not None:
                 try:
-                    event = json.loads(line)
-                except json.JSONDecodeError:
-                    event = {"event": "log", "message": line}
-                if self._on_event:
+                    chunk = sock.recv(4096)
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                buf.extend(chunk)
+                for line in pop_lines(buf):
+                    line = line.strip()
+                    if not line or self._on_event is None:
+                        continue
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError:
+                        event = {"event": "log", "message": line}
                     self._on_event(event)
         finally:
-            rc = proc.wait() if proc.poll() is None else proc.returncode
-            if rc != 0 and proc.stderr is not None:
-                err_txt = proc.stderr.read().strip()
-                if err_txt and self._on_event:
-                    self._on_event({"event": "error", "message": err_txt})
+            self._close()
             if self._on_exit:
-                self._on_exit(rc if rc is not None else 0)
+                self._on_exit(0)
+
+    def _close(self) -> None:
+        with self._lock:
+            sock = self._sock
+            self._sock = None
+        if sock is not None:
+            try:
+                sock.close()
+            except OSError:
+                pass
+        reader = self._reader
+        if reader is not None and reader is not threading.current_thread():
+            self._reader = None
+            reader.join(timeout=2)
+            return
+        self._reader = None

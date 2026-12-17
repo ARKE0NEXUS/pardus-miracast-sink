@@ -137,7 +137,7 @@ msgstr ""
 msgid "Starting Receiver..."
 msgstr ""
 
-msgid "Requesting Polkit permission and configuring P2P without stopping NetworkManager."
+msgid "Connecting to the Wi-Fi Direct helper. NetworkManager stays in charge of normal Wi-Fi."
 msgstr ""
 
 msgid "Starting"
@@ -170,10 +170,19 @@ msgstr ""
 msgid "Miracast Error"
 msgstr ""
 
-msgid "Authentication Cancelled"
+msgid "Miracast Helper Stopped"
 msgstr ""
 
-msgid "Administrator authorization is required to manage the Wi-Fi Direct P2P interface."
+msgid "The connection to the Wi-Fi Direct helper was closed."
+msgstr ""
+
+msgid "The Wi-Fi Direct helper is not running. Start it with 'sudo systemctl start pardus-miracast-sink', or from a source checkout with 'sudo python3 src/p2p/wfd_p2p_daemon.py'."
+msgstr ""
+
+msgid "Another controller is already connected to the helper."
+msgstr ""
+
+msgid "This user is not allowed to control the Miracast helper."
 msgstr ""
 
 msgid "Unknown Device"

@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 """
-Privileged Wi-Fi Direct (P2P) daemon for Pardus Miracast Sink.
+Privileged Wi-Fi Direct helper for Pardus Miracast Sink.
 
-Runs via Polkit `pkexec` and communicates with the unprivileged GTK GUI using
-newline-delimited JSON on stdin/stdout. Leaves the user's primary Wi-Fi
-interface (`wlan0` / `wlp*`) fully managed by NetworkManager while isolating
-only `p2p-dev-*` and transient `p2p-*` group interfaces during active sessions.
+Started by systemd (or by hand with sudo). The GTK window connects to its
+Unix socket; this process does not open the RTSP stream. The primary Wi-Fi
+interface stays under NetworkManager. Only `p2p-dev-*` and `p2p-*` group
+interfaces are set unmanaged for the session.
 """
 
 import json
@@ -60,10 +60,15 @@ DHCP_END = "192.168.49.50"
 DISPLAY_PRIMARY_DEVICE_TYPE = bytes([0x00, 0x07, 0x00, 0x50, 0xF2, 0x04, 0x00, 0x01])
 
 
+_send = None
+
+
 def emit(event: str, **payload) -> None:
     record = {"event": event, **payload}
     sys.stdout.write(json.dumps(record, ensure_ascii=False) + "\n")
     sys.stdout.flush()
+    if _send is not None:
+        _send(record)
 
 
 def parse_dnsmasq_leases(lease_text: str, preferred_mac: Optional[str] = None) -> Optional[str]:
@@ -798,52 +803,43 @@ def _freq_to_reg_class_channel(freq_mhz: int) -> Optional[tuple[int, int]]:
 
 
 def main() -> int:
+    from p2p.control_socket import ControlServer, allowed_uids, socket_path
+
+    global _send
     DBusGMainLoop(set_as_default=True)
     loop = GLib.MainLoop()
     daemon = WfdP2pDaemon(loop)
-    stdin_fd = sys.stdin.fileno()
-    os.set_blocking(stdin_fd, False)
-    stdin_buf = bytearray()
+    server = ControlServer(socket_path())
+    try:
+        try:
+            server.open(allowed_uids())
+        except PermissionError:
+            server.open({os.geteuid()})
+    except OSError as exc:
+        sys.stderr.write(f"control socket: {exc}\n")
+        return 1
 
-    def _on_stdin(source, condition):
-        if condition & (GLib.IO_IN | GLib.IO_PRI):
-            try:
-                chunk = os.read(stdin_fd, 4096)
-            except BlockingIOError:
-                return True
-            if not chunk:
-                daemon.stop()
-                loop.quit()
-                return False
-            stdin_buf.extend(chunk)
-            while b"\n" in stdin_buf:
-                idx = stdin_buf.index(b"\n")
-                raw_line = bytes(stdin_buf[:idx]).decode("utf-8", errors="replace")
-                del stdin_buf[: idx + 1]
-                daemon.handle_command(raw_line)
-        if condition & (GLib.IO_HUP | GLib.IO_ERR):
-            daemon.stop()
-            loop.quit()
-            return False
-        return True
+    _send = server.send
 
-    GLib.io_add_watch(
-        stdin_fd,
-        GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR,
-        _on_stdin,
-    )
+    def _on_disconnect() -> None:
+        daemon.stop()
+
+    server.attach(daemon.handle_command, _on_disconnect)
 
     def _handle_sig(_signum, _frame):
-        daemon.stop()
+        daemon.stop(emit_event=False)
+        server.close()
         loop.quit()
 
     signal.signal(signal.SIGTERM, _handle_sig)
     signal.signal(signal.SIGINT, _handle_sig)
+    sys.stderr.write(f"listening {server.path}\n")
 
     try:
         loop.run()
     finally:
         daemon.stop(emit_event=False)
+        server.close()
     return 0
 
 

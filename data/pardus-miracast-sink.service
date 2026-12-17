@@ -1,0 +1,14 @@
+[Unit]
+Description=Pardus Miracast Wi-Fi Direct helper
+After=network-online.target NetworkManager.service wpa_supplicant.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/libexec/pardus-miracast-sink/wfd_p2p_daemon.py
+RuntimeDirectory=pardus-miracast-sink
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -142,8 +142,8 @@ msgstr "Wi-Fi Direct bağdaştırıcısı bulunamadı. IP üzerinden test için 
 msgid "Starting Receiver..."
 msgstr "Alıcı Başlatılıyor..."
 
-msgid "Requesting Polkit permission and configuring P2P without stopping NetworkManager."
-msgstr "Polkit izni alınıyor ve NetworkManager durdurulmadan P2P yapılandırılıyor."
+msgid "Connecting to the Wi-Fi Direct helper. NetworkManager stays in charge of normal Wi-Fi."
+msgstr "Wi-Fi Direct yardımcısına bağlanılıyor. Normal Wi-Fi NetworkManager'da kalır."
 
 msgid "Starting"
 msgstr "Başlatılıyor"
@@ -175,11 +175,20 @@ msgstr "Bilinmeyen P2P hatası"
 msgid "Miracast Error"
 msgstr "Miracast Hatası"
 
-msgid "Authentication Cancelled"
-msgstr "Yetkilendirme İptal Edildi"
+msgid "Miracast Helper Stopped"
+msgstr "Miracast Yardımcısı Durdu"
 
-msgid "Administrator authorization is required to manage the Wi-Fi Direct P2P interface."
-msgstr "Wi-Fi Direct P2P arayüzünü yönetmek için yönetici yetkilendirmesi gerekiyor."
+msgid "The connection to the Wi-Fi Direct helper was closed."
+msgstr "Wi-Fi Direct yardımcısıyla bağlantı kapandı."
+
+msgid "The Wi-Fi Direct helper is not running. Start it with 'sudo systemctl start pardus-miracast-sink', or from a source checkout with 'sudo python3 src/p2p/wfd_p2p_daemon.py'."
+msgstr "Wi-Fi Direct yardımcısı çalışmıyor. 'sudo systemctl start pardus-miracast-sink' ile, kaynak ağacındaysan 'sudo python3 src/p2p/wfd_p2p_daemon.py' ile başlat."
+
+msgid "Another controller is already connected to the helper."
+msgstr "Yardımcıya zaten başka bir denetleyici bağlı."
+
+msgid "This user is not allowed to control the Miracast helper."
+msgstr "Bu kullanıcının Miracast yardımcısını yönetmesine izin yok."
 
 msgid "Unknown Device"
 msgstr "Bilinmeyen Cihaz"

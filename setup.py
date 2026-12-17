@@ -40,15 +40,11 @@ data_files = [
     ("/usr/share/applications", ["data/tr.org.pardus.miracast-sink.desktop"]),
     ("/usr/share/metainfo", ["data/tr.org.pardus.miracast-sink.metainfo.xml"]),
     (
-        "/usr/share/polkit-1/actions",
-        ["data/tr.org.pardus.pkexec.pardus-miracast-sink.policy"],
-    ),
-    (
         "/usr/share/icons/hicolor/scalable/apps",
         ["data/tr.org.pardus.miracast-sink.svg"],
     ),
+    ("/usr/lib/systemd/system", ["data/pardus-miracast-sink.service"]),
     ("/usr/share/pardus/pardus-miracast-sink/ui", ["ui/MainWindow.glade"]),
-    ("/usr/share/pardus/pardus-miracast-sink/css", ["css/style.css"]),
     (
         "/usr/share/pardus/pardus-miracast-sink/data",
         ["data/tr.org.pardus.miracast-sink.svg"],
@@ -81,6 +77,7 @@ data_files = [
         "/usr/share/pardus/pardus-miracast-sink/src/p2p",
         [
             "src/p2p/__init__.py",
+            "src/p2p/control_socket.py",
             "src/p2p/p2p_controller.py",
             "src/p2p/nm_coexistence.py",
             "src/p2p/wfd_p2p_daemon.py",

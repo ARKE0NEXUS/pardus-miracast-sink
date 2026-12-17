@@ -181,9 +181,6 @@
                     <property name="visible">True</property>
                     <property name="vexpand">True</property>
                     <property name="hexpand">True</property>
-                    <style>
-                      <class name="video-stage"/>
-                    </style>
                     <child>
                       <object class="GtkBox" id="video_container">
                         <property name="visible">True</property>
@@ -205,9 +202,9 @@
                         <property name="visible">True</property>
                         <property name="orientation">horizontal</property>
                         <property name="spacing">8</property>
-                        <style>
-                          <class name="touch-hud"/>
-                        </style>
+                        <property name="margin-start">8</property>
+                        <property name="margin-end">8</property>
+                        <property name="margin-bottom">8</property>
                         <child>
                           <object class="GtkButton" id="hud_exit_fs_button">
                             <property name="visible">True</property>
@@ -252,9 +249,10 @@
                 <property name="visible">True</property>
                 <property name="orientation">horizontal</property>
                 <property name="spacing">12</property>
-                <style>
-                  <class name="player-bar"/>
-                </style>
+                <property name="margin-start">8</property>
+                <property name="margin-end">8</property>
+                <property name="margin-top">6</property>
+                <property name="margin-bottom">6</property>
                 <child>
                   <object class="GtkLabel" id="stream_info_label">
                     <property name="visible">True</property>

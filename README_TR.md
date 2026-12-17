@@ -15,6 +15,27 @@ Pardus işletim sistemi ve ETAP etkileşimli tahtalar için geliştirilmiş, **N
   - Yansıtma başlayınca otomatik tam ekran ve oturum açılışında otomatik dinleme (`--autostart`) desteği
 - **Yerel Ağ / Doğrudan Bağlantı Modu:** P2P donanımı olmayan makinelerde doğrudan IP:Port üzerinden WFD kaynağı testi.
 
+## Çalıştırma
+Yardımcı süreç root olarak Unix soket dinler (`/run/pardus-miracast-sink/control.sock`, mod 0600, grafik oturumun kullanıcısına ait). Pencere polkit sormaz. Sokete bağlanır, telefon hazır olunca RTSP akışını kendisi açar.
+
+Kurulu pakette:
+
+```bash
+sudo systemctl enable --now pardus-miracast-sink
+pardus-miracast-sink
+```
+
+Kaynak ağacından, kendi kullanıcınla denemek için (sudo, soketi senin uid'ine verir):
+
+```bash
+sudo python3 src/p2p/wfd_p2p_daemon.py
+./pardus-miracast-sink
+```
+
+Pencerede Alıcıyı Başlat. Telefonda Ekran yansıt / Smart View / Win+K ile görünen tahta adını seç. Onay penceresi çıkarsa kabul et. Görüntü bu pencerede açılır. Aynı Wi-Fi ağına gerek yok; bağlantı Wi-Fi Direct üzerinden kurulur.
+
+`pytest` RTSP, GStreamer ve bu soketi dener. `wpa_supplicant` ve gerçek P2P grup kurulumunu taklit etmez. O kısım yalnızca telefonla doğrulanır.
+
 ## Geliştirme ve Paketleme
 ```bash
 sudo apt install debhelper dh-python python3-setuptools gettext \

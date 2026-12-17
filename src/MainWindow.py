@@ -46,7 +46,6 @@ class MainWindow:
         self.builder.set_translation_domain("pardus-miracast-sink")
         self.builder.add_from_file(str(_ROOT_DIR / "ui" / "MainWindow.glade"))
 
-        self._load_css()
         self._logs: deque[str] = deque(maxlen=400)
         self._interfaces: list[WifiInterfaceInfo] = []
         self._receiver_active = False
@@ -78,18 +77,6 @@ class MainWindow:
 
         if autostart and any(i.p2p_supported for i in self._interfaces):
             GLib.idle_add(lambda: self._start_p2p_receiver() or False)
-
-    def _load_css(self) -> None:
-        css_path = _ROOT_DIR / "css" / "style.css"
-        if not css_path.is_file():
-            return
-        provider = Gtk.CssProvider()
-        provider.load_from_path(str(css_path))
-        screen = Gdk.Screen.get_default()
-        if screen is not None:
-            Gtk.StyleContext.add_provider_for_screen(
-                screen, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
 
     def _bind_glade_widgets(self) -> None:
         self.window: Gtk.ApplicationWindow = self.builder.get_object("main_window")
@@ -139,9 +126,7 @@ class MainWindow:
             self.about_dialog.set_version(version_file.read_text(encoding="utf-8").strip())
 
     def _build_setup_page(self) -> None:
-        # 1. Status hero card
         hero_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        hero_box.get_style_context().add_class("status-card")
 
         top_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
         self.status_icon = Gtk.Image.new_from_icon_name(
@@ -166,7 +151,6 @@ class MainWindow:
         title_col.pack_start(self.status_desc, False, False, 0)
 
         self.status_badge = Gtk.Label(label=_("Idle"))
-        self.status_badge.get_style_context().add_class("badge-ok")
         self.status_badge.set_valign(Gtk.Align.START)
 
         top_row.pack_start(self.status_icon, False, False, 0)
@@ -175,7 +159,6 @@ class MainWindow:
         hero_box.pack_start(top_row, False, False, 0)
 
         steps_label = Gtk.Label(xalign=0, wrap=True)
-        steps_label.get_style_context().add_class("step-box")
         steps_label.set_text(
             _(
                 "1. Click 'Start Receiver' above   ·   "
@@ -185,15 +168,17 @@ class MainWindow:
         )
         hero_box.pack_start(steps_label, False, False, 0)
 
-        self.pin_banner = Gtk.Label(xalign=0.5)
-        self.pin_banner.get_style_context().add_class("pin-banner")
+        self.pin_banner = Gtk.InfoBar()
+        self.pin_banner.set_message_type(Gtk.MessageType.INFO)
+        self.pin_banner.set_show_close_button(False)
+        self._pin_label = Gtk.Label(xalign=0)
+        self.pin_banner.get_content_area().add(self._pin_label)
         hero_box.pack_start(self.pin_banner, False, False, 0)
 
-        self.setup_root.pack_start(hero_box, False, False, 0)
+        self.setup_root.pack_start(self._frame(hero_box), False, False, 0)
 
         # 2. Adapter, Identity & Classroom Security Card
         net_card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        net_card.get_style_context().add_class("status-card")
 
         net_header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         net_title = Gtk.Label(xalign=0)
@@ -242,13 +227,11 @@ class MainWindow:
         grid.attach(self.auto_fullscreen_switch, 1, 4, 1, 1)
 
         net_card.pack_start(grid, False, False, 0)
-        self.setup_root.pack_start(net_card, False, False, 0)
+        self.setup_root.pack_start(self._frame(net_card), False, False, 0)
 
         # 3. Advanced Settings Expander
         expander = Gtk.Expander(label=_("Advanced WFD & Media Settings"))
         adv_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        adv_box.set_margin_top(10)
-        adv_box.get_style_context().add_class("status-card")
 
         adv_grid = Gtk.Grid(column_spacing=14, row_spacing=10)
 
@@ -283,8 +266,18 @@ class MainWindow:
         adv_grid.attach(self.autonomous_go_switch, 1, 4, 1, 1)
 
         adv_box.pack_start(adv_grid, False, False, 0)
-        expander.add(adv_box)
+        expander.add(self._frame(adv_box))
         self.setup_root.pack_start(expander, False, False, 0)
+
+    def _frame(self, box: Gtk.Box) -> Gtk.Frame:
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        box.set_margin_top(12)
+        box.set_margin_bottom(12)
+        frame = Gtk.Frame()
+        frame.set_shadow_type(Gtk.ShadowType.ETCHED_IN)
+        frame.add(box)
+        return frame
 
     def _connect_signals(self) -> None:
         self.window.connect("delete-event", self._on_delete_event)
@@ -381,9 +374,8 @@ class MainWindow:
         self.pin_banner.hide()
         self._set_status(
             _("Starting Receiver..."),
-            _("Requesting Polkit permission and configuring P2P without stopping NetworkManager."),
+            _("Connecting to the Wi-Fi Direct helper. NetworkManager stays in charge of normal Wi-Fi."),
             badge=_("Starting"),
-            badge_class="badge-warn",
         )
         self._append_log(f"Starting WFD Sink on {iface} as '{display_name}' (policy={policy})")
 
@@ -413,7 +405,6 @@ class MainWindow:
                 "Start the receiver, then open Cast / Smart View on your Android phone or Win+K on Windows."
             ),
             badge=_("Idle"),
-            badge_class="badge-ok",
         )
 
     def _stop_media_and_rtsp(self) -> None:
@@ -442,15 +433,11 @@ class MainWindow:
             ctx.remove_class("destructive-action")
             ctx.add_class("suggested-action")
 
-    def _set_status(self, title: str, desc: str, badge: str, badge_class: str) -> None:
+    def _set_status(self, title: str, desc: str, badge: str) -> None:
         self.status_title.set_markup(
             f"<span size='large' weight='bold'>{GLib.markup_escape_text(title, -1)}</span>"
         )
         self.status_desc.set_text(desc)
-        ctx = self.status_badge.get_style_context()
-        for cls in ("badge-ok", "badge-warn", "badge-live"):
-            ctx.remove_class(cls)
-        ctx.add_class(badge_class)
         self.status_badge.set_text(badge)
 
     # ------------------------------------------------------------------ #
@@ -473,12 +460,11 @@ class MainWindow:
                     "Waiting for an Android or Windows device to connect via Cast / Wireless Display."
                 ),
                 badge=_("Listening"),
-                badge_class="badge-live",
             )
         elif kind == "wps_pin":
             pin = ev.get("pin", "")
             if pin:
-                self.pin_banner.set_text(_("WPS PIN Code: {}").format(pin))
+                self._pin_label.set_text(_("WPS PIN Code: {}").format(pin))
                 self.pin_banner.show()
         elif kind == "peer_request":
             self._handle_peer_request(ev)
@@ -491,14 +477,13 @@ class MainWindow:
                 _("Wi-Fi Direct Link Established"),
                 _("Negotiating IP address with sender device..."),
                 badge=_("Connecting"),
-                badge_class="badge-warn",
             )
         elif kind == "peer_ready":
             source_ip = ev.get("source_ip", "")
             rtsp_port = int(ev.get("rtsp_port", DEFAULT_WFD_CONTROL_PORT))
             peer_name = ev.get("peer_name", "Miracast")
             self._append_log(f"Peer IP ready: {peer_name} -> {source_ip}:{rtsp_port}")
-            self._start_rtsp_and_media(source_ip, rtsp_port, peer_name)
+            self.open_rtsp(source_ip, rtsp_port, peer_name)
         elif kind == "group_finished":
             self._append_log("P2P group finished; returning to listen state.")
             self._stop_media_and_rtsp()
@@ -513,22 +498,36 @@ class MainWindow:
                         "Waiting for an Android or Windows device to connect via Cast / Wireless Display."
                     ),
                     badge=_("Listening"),
-                    badge_class="badge-live",
                 )
         elif kind == "error":
-            msg = ev.get("message", _("Unknown P2P error"))
+            msg = self._p2p_error_text(ev)
             self._append_log(f"ERROR: {msg}")
             self._show_error(_("Miracast Error"), msg)
+            if ev.get("code") in {"service_down", "forbidden", "busy"}:
+                self._stop_all()
         return False
+
+    def _p2p_error_text(self, ev: dict) -> str:
+        code = ev.get("code")
+        if code == "service_down":
+            return _(
+                "The Wi-Fi Direct helper is not running. Start it with "
+                "'sudo systemctl start pardus-miracast-sink', or from a source checkout with "
+                "'sudo python3 src/p2p/wfd_p2p_daemon.py'."
+            )
+        if code == "busy":
+            return _("Another controller is already connected to the helper.")
+        if code == "forbidden":
+            return _("This user is not allowed to control the Miracast helper.")
+        return ev.get("message") or _("Unknown P2P error")
 
     def _on_p2p_exit(self, rc: int) -> bool:
         if self._receiver_active:
-            self._append_log(f"P2P helper exited (code={rc})")
-            if rc in (126, 127):
-                self._show_error(
-                    _("Authentication Cancelled"),
-                    _("Administrator authorization is required to manage the Wi-Fi Direct P2P interface."),
-                )
+            self._append_log(f"P2P helper connection closed (code={rc})")
+            self._show_error(
+                _("Miracast Helper Stopped"),
+                _("The connection to the Wi-Fi Direct helper was closed."),
+            )
             self._stop_all()
         return False
 
@@ -585,6 +584,10 @@ class MainWindow:
     # ------------------------------------------------------------------ #
     # RTSP & GStreamer Media Session
     # ------------------------------------------------------------------ #
+
+    def open_rtsp(self, source_ip: str, rtsp_port: int, peer_name: str) -> None:
+        """Open the RTSP session and show the incoming picture in this window."""
+        self._start_rtsp_and_media(source_ip, rtsp_port, peer_name)
 
     def _start_rtsp_and_media(self, source_ip: str, rtsp_port: int, peer_name: str) -> None:
         self._stop_media_and_rtsp()
@@ -661,7 +664,6 @@ class MainWindow:
                 _("Connecting to {}...").format(self._current_peer_name),
                 f"RTSP {detail}",
                 badge=_("RTSP"),
-                badge_class="badge-warn",
             )
         elif state in (RtspState.ERROR, RtspState.CLOSED):
             if state == RtspState.ERROR and detail:
@@ -679,7 +681,6 @@ class MainWindow:
                         "Waiting for an Android or Windows device to connect via Cast / Wireless Display."
                     ),
                     badge=_("Listening"),
-                    badge_class="badge-live",
                 )
             else:
                 self.header_bar.set_subtitle(_("WFD-Sink · NetworkManager Compatible"))
@@ -690,7 +691,6 @@ class MainWindow:
                         "Start the receiver, then open Cast / Smart View on your Android phone or Win+K on Windows."
                     ),
                     badge=_("Idle"),
-                    badge_class="badge-ok",
                 )
         return False
 
@@ -901,7 +901,7 @@ class MainWindow:
         dialog.destroy()
         if resp == Gtk.ResponseType.OK and ip:
             self._append_log(f"Direct RTSP connection requested -> {ip}:{port}")
-            self._start_rtsp_and_media(ip, port, f"Direct ({ip})")
+            self.open_rtsp(ip, port, f"Direct ({ip})")
 
     def _on_logs_clicked(self, _btn) -> None:
         self.menu_popover.popdown()
