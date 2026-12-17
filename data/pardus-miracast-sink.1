@@ -1,4 +1,4 @@
-.TH PARDUS-MIRACAST-SINK 1 "December 2026" "0.1.1" "User Commands"
+.TH PARDUS-MIRACAST-SINK 1 "December 2026" "0.1.2" "User Commands"
 .SH NAME
 pardus-miracast-sink \- NetworkManager-compatible Miracast (WFD-Sink) receiver for Pardus
 .SH SYNOPSIS
@@ -15,7 +15,9 @@ Privileged helper that manages wpa_supplicant WFDIEs and isolates only
 virtual P2P interfaces from NetworkManager during active receiver sessions.
 .TP
 .I /run/pardus-miracast-sink/control.sock
-Unix socket the window connects to. Mode 0600, owned by the graphical user.
+Unix socket the window connects to. The socket permits local connection attempts;
+the helper checks kernel-reported peer credentials and accepts only root or the
+detected desktop-session user.
 .TP
 .I /usr/lib/systemd/system/pardus-miracast-sink.service
 Starts the helper at boot. The window opens RTSP; the helper does not.

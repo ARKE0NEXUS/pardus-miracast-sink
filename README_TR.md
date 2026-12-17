@@ -16,7 +16,7 @@ Pardus işletim sistemi ve ETAP etkileşimli tahtalar için geliştirilmiş, **N
 - **Yerel Ağ / Doğrudan Bağlantı Modu:** P2P donanımı olmayan makinelerde doğrudan IP:Port üzerinden WFD kaynağı testi.
 
 ## Çalıştırma
-Yardımcı süreç root olarak Unix soket dinler (`/run/pardus-miracast-sink/control.sock`, mod 0600, grafik oturumun kullanıcısına ait). Pencere polkit sormaz. Sokete bağlanır, telefon hazır olunca RTSP akışını kendisi açar.
+Yardımcı süreç root olarak Unix soketi dinler (`/run/pardus-miracast-sink/control.sock`). Servis kullanıcı oturum açmadan başlayabildiği için soket bağlantıya açık oluşturulur; her bağlantıda Linux çekirdeğinin bildirdiği kullanıcı kimliği kontrol edilir ve yalnızca root ile tespit edilen masaüstü oturumu komut gönderebilir. Pencere polkit sormaz. Sokete bağlanır, telefon hazır olunca RTSP akışını kendisi açar.
 
 Kurulu pakette:
 
@@ -25,7 +25,7 @@ sudo systemctl enable --now pardus-miracast-sink
 pardus-miracast-sink
 ```
 
-Kaynak ağacından, kendi kullanıcınla denemek için (sudo, soketi senin uid'ine verir):
+Kaynak ağacından, kendi kullanıcınla denemek için:
 
 ```bash
 sudo python3 src/p2p/wfd_p2p_daemon.py

@@ -809,12 +809,9 @@ def main() -> int:
     DBusGMainLoop(set_as_default=True)
     loop = GLib.MainLoop()
     daemon = WfdP2pDaemon(loop)
-    server = ControlServer(socket_path())
+    server = ControlServer(socket_path(), uid_provider=allowed_uids)
     try:
-        try:
-            server.open(allowed_uids())
-        except PermissionError:
-            server.open({os.geteuid()})
+        server.open(allowed_uids())
     except OSError as exc:
         sys.stderr.write(f"control socket: {exc}\n")
         return 1

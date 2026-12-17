@@ -1,3 +1,11 @@
+pardus-miracast-sink (0.1.2-1) unstable; urgency=medium
+
+  * Refresh authorized graphical-session users when accepting a socket client,
+    so the boot-started helper remains usable after login.
+  * Validate clients with kernel peer credentials and fail closed if unavailable.
+
+ -- Pardus Community <dev@pardus.org.tr>  Thu, 17 Dec 2026 20:09:00 +0300
+
 pardus-miracast-sink (0.1.1-1) unstable; urgency=medium
 
   * Talk to the Wi-Fi Direct helper over a Unix socket instead of Polkit.

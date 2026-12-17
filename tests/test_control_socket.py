@@ -59,13 +59,48 @@ def _start_server(tmp_path: Path):
     return server, path, stop, thread
 
 
-def test_socket_is_owner_only(tmp_path):
+def test_socket_allows_connections_for_peer_credential_check(tmp_path):
     server = ControlServer(str(tmp_path / "control.sock"))
     server.open({_uid()})
     try:
         mode = os.stat(server.path).st_mode & 0o777
-        assert mode == 0o600
+        assert mode == 0o666
     finally:
+        server.close()
+
+
+def test_authorized_uids_are_refreshed_when_a_client_connects(tmp_path, monkeypatch):
+    _uid()
+    owner_uid = 42424
+    server = ControlServer(
+        str(tmp_path / "control.sock"), uid_provider=lambda: {owner_uid}
+    )
+    server.open({0})
+    monkeypatch.setattr("p2p.control_socket.peer_uid", lambda _conn: owner_uid)
+    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        client.connect(server.path)
+        server.accept_ready()
+        assert server.client_socket is not None
+    finally:
+        client.close()
+        server.close()
+
+
+def test_unknown_peer_uid_is_rejected(tmp_path, monkeypatch):
+    server, path, stop, thread = _start_server(tmp_path)
+    monkeypatch.setattr("p2p.control_socket.peer_uid", lambda _conn: _uid() + 1000)
+    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    client.settimeout(2)
+    try:
+        client.connect(path)
+        payload = client.recv(256)
+        assert json.loads(payload.decode())["code"] == "forbidden"
+        assert server.client_socket is None
+    finally:
+        client.close()
+        stop.set()
+        thread.join(timeout=2)
         server.close()
 
 
@@ -105,6 +140,7 @@ def test_controller_roundtrip_and_second_client_rejected(tmp_path, monkeypatch):
 
 
 def test_glib_attach_receives_a_command(tmp_path):
+    _uid()
     gi = pytest.importorskip("gi")
     gi.require_version("GLib", "2.0")
     from gi.repository import GLib
@@ -121,9 +157,8 @@ def test_glib_attach_receives_a_command(tmp_path):
         holder["loop"].quit()
 
     def serve() -> None:
-        ctx = GLib.MainContext()
-        ctx.push_thread_default()
-        holder["loop"] = GLib.MainLoop(ctx)
+        # io_add_watch attaches to the default context, so run that context.
+        holder["loop"] = GLib.MainLoop()
         server.attach(on_line)
         ready.set()
         holder["loop"].run()

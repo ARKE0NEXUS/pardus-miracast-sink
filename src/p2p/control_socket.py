@@ -8,7 +8,7 @@ import json
 import os
 import socket
 import struct
-from typing import Optional
+from typing import Callable, Optional
 
 DEFAULT_SOCKET_PATH = "/run/pardus-miracast-sink/control.sock"
 
@@ -31,33 +31,41 @@ def write_message(conn: socket.socket, payload: dict) -> None:
 
 
 def peer_uid(conn: socket.socket) -> Optional[int]:
-    """Return the connecting user's uid. Same-user fallback where the OS has no peer creds."""
-    if not hasattr(socket, "SO_PEERCRED"):
-        return os.geteuid()
-    raw = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
-    _pid, uid, _gid = struct.unpack("3I", raw[:12])
-    return int(uid)
+    """Return the connecting user's uid, or None when the OS cannot prove it."""
+    if hasattr(socket, "SO_PEERCRED"):
+        try:
+            raw = conn.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            _pid, uid, _gid = struct.unpack("3I", raw[:12])
+            return int(uid)
+        except (OSError, struct.error):
+            return None
+    if hasattr(conn, "getpeereid"):
+        try:
+            uid, _gid = conn.getpeereid()
+            return int(uid)
+        except OSError:
+            return None
+    return None
 
 
-def owner_uid() -> Optional[int]:
-    """Desktop user who may connect: explicit env, sudo caller, or the active graphical seat."""
+def owner_uids() -> set[int]:
+    """Find desktop users allowed to control the helper at connection time."""
     explicit = os.environ.get("PARDUS_MIRACAST_OWNER_UID", "").strip()
     if explicit.isdigit():
-        return int(explicit)
+        return {int(explicit)}
     sudo_uid = os.environ.get("SUDO_UID", "").strip()
     if sudo_uid.isdigit() and int(sudo_uid) != 0:
-        return int(sudo_uid)
+        return {int(sudo_uid)}
     graphical = _active_graphical_uid()
     if graphical is not None:
-        return graphical
-    return _single_logged_in_uid()
+        return {graphical}
+    fallback = _single_logged_in_uid()
+    return {fallback} if fallback is not None else set()
 
 
 def allowed_uids() -> set[int]:
     uids = {os.geteuid()}
-    owner = owner_uid()
-    if owner is not None:
-        uids.add(owner)
+    uids.update(owner_uids())
     return uids
 
 
@@ -102,10 +110,15 @@ def _single_logged_in_uid() -> Optional[int]:
 
 
 class ControlServer:
-    """One controller at a time. Other users are rejected."""
+    """One controller at a time; each connection is checked by kernel uid."""
 
-    def __init__(self, path: str) -> None:
+    def __init__(
+        self,
+        path: str,
+        uid_provider: Optional[Callable[[], set[int]]] = None,
+    ) -> None:
         self.path = path
+        self._uid_provider = uid_provider
         self._srv: Optional[socket.socket] = None
         self._client: Optional[socket.socket] = None
         self._buf = bytearray()
@@ -134,12 +147,11 @@ class ControlServer:
 
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(self.path)
-        # 0600 and owned by the desktop user, so another local account cannot connect.
-        target = next((uid for uid in self._allowed if uid not in (0, os.geteuid())), os.geteuid())
         try:
-            os.chown(self.path, target, -1)
-            os.chmod(self.path, 0o600)
-        except PermissionError:
+            # Login may happen after this system service starts. Peer credentials
+            # authorize clients, so the socket must remain connectable until then.
+            os.chmod(self.path, 0o666)
+        except OSError:
             srv.close()
             try:
                 os.unlink(self.path)
@@ -154,7 +166,12 @@ class ControlServer:
 
         self._on_line = on_line
         self._on_disconnect = on_disconnect
-        GLib.io_add_watch(self._srv.fileno(), GLib.IO_IN, self._glib_accept)
+        GLib.io_add_watch(
+            self._srv.fileno(),
+            GLib.PRIORITY_DEFAULT,
+            GLib.IO_IN,
+            self._glib_accept,
+        )
 
     def accept_ready(self) -> None:
         if self._srv is None:
@@ -163,6 +180,14 @@ class ControlServer:
             conn, _addr = self._srv.accept()
         except BlockingIOError:
             return
+
+        if self._uid_provider is not None:
+            try:
+                self._allowed = {int(uid) for uid in self._uid_provider()}
+            except Exception:
+                # If logind cannot identify a user, only the helper itself is allowed.
+                self._allowed = {os.geteuid()}
+            self._allowed.add(os.geteuid())
 
         uid = peer_uid(conn)
         if uid is None or (uid not in self._allowed and uid != 0):
@@ -235,6 +260,7 @@ class ControlServer:
         if self._client is not None and not self._client_watched:
             GLib.io_add_watch(
                 self._client.fileno(),
+                GLib.PRIORITY_DEFAULT,
                 GLib.IO_IN | GLib.IO_HUP | GLib.IO_ERR,
                 self._glib_client,
             )
