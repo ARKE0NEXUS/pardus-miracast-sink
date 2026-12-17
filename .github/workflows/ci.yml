@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            debhelper dh-python python3-all python3-setuptools gettext \
+            python3-pytest python3-gi python3-dbus \
+            gir1.2-gtk-3.0 gir1.2-gstreamer-1.0 gir1.2-gst-plugins-base-1.0 \
+            gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav \
+            gstreamer1.0-gtk3 iw dnsmasq-base iproute2 network-manager \
+            wpasupplicant xvfb desktop-file-utils appstream lintian
+
+      - name: Validate desktop, metainfo, and translations
+        run: |
+          desktop-file-validate data/tr.org.pardus.miracast-sink.desktop
+          appstreamcli validate --no-net data/tr.org.pardus.miracast-sink.metainfo.xml
+          msgfmt --check po/tr.po -o /tmp/tr.mo
+
+      - name: Run pytest under Xvfb
+        run: xvfb-run -a pytest -v
+
+      - name: Build and lint .deb package
+        run: |
+          dpkg-buildpackage -us -uc -b
+          lintian --tag-display-limit 0 ../pardus-miracast-sink_*.deb || true

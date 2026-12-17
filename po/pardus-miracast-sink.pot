@@ -1,0 +1,228 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: pardus-miracast-sink 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pardus Miracast Receiver"
+msgstr ""
+
+msgid "WFD-Sink · NetworkManager Compatible"
+msgstr ""
+
+msgid "Start Receiver"
+msgstr ""
+
+msgid "Stop Receiver"
+msgstr ""
+
+msgid "Fullscreen (F11)"
+msgstr ""
+
+msgid "Audio Volume"
+msgstr ""
+
+msgid "Mute Audio"
+msgstr ""
+
+msgid "Direct Connect (LAN / Test)..."
+msgstr ""
+
+msgid "Diagnostics & Logs..."
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Refresh Frame (IDR)"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
+msgid "NetworkManager-compatible Wi-Fi Display (Miracast WFD-Sink) receiver for Pardus."
+msgstr ""
+
+msgid "Ready to Receive Screen Mirroring"
+msgstr ""
+
+msgid "Your regular Wi-Fi connection remains managed by NetworkManager. Start the receiver, then open Cast / Smart View on your Android phone or Win+K on Windows."
+msgstr ""
+
+msgid "Idle"
+msgstr ""
+
+msgid "1. Click 'Start Receiver' above   ·   2. Open 'Cast / Wireless Display' on Android   ·   3. Select your Pardus screen name"
+msgstr ""
+
+msgid "Wi-Fi Direct & Receiver Settings"
+msgstr ""
+
+msgid "Rescan Wi-Fi Adapters"
+msgstr ""
+
+msgid "Wi-Fi Adapter:"
+msgstr ""
+
+msgid "Display Name:"
+msgstr ""
+
+msgid "Advanced WFD & Media Settings"
+msgstr ""
+
+msgid "Resolution Profile:"
+msgstr ""
+
+msgid "1920x1080 @ 60 FPS (Recommended)"
+msgstr ""
+
+msgid "1920x1080 @ 30 FPS"
+msgstr ""
+
+msgid "1280x720 @ 60 FPS (Low Power)"
+msgstr ""
+
+msgid "Audio Codec:"
+msgstr ""
+
+msgid "AAC 48 kHz (Recommended)"
+msgstr ""
+
+msgid "LPCM + AAC"
+msgstr ""
+
+msgid "Jitter Buffer (ms):"
+msgstr ""
+
+msgid "Local RTP UDP Port:"
+msgstr ""
+
+msgid "Auto-accept Incoming Devices:"
+msgstr ""
+
+msgid "Autonomous Group Owner Mode:"
+msgstr ""
+
+msgid "P2P Ready"
+msgstr ""
+
+msgid "No P2P"
+msgstr ""
+
+msgid "No Wi-Fi adapter detected"
+msgstr ""
+
+msgid "No Wi-Fi Direct hardware detected. You can still use 'Direct Connect' from the menu."
+msgstr ""
+
+msgid "Wi-Fi Direct (P2P-GO/Client) supported"
+msgstr ""
+
+msgid "Driver does not advertise P2P support"
+msgstr ""
+
+msgid "Multi-channel concurrency supported"
+msgstr ""
+
+msgid "Single-channel radio: P2P will share channel {} MHz with Wi-Fi"
+msgstr ""
+
+msgid "No Wi-Fi Adapter"
+msgstr ""
+
+msgid "No Wi-Fi Direct adapter was found. Use 'Direct Connect (LAN / Test)' to test over IP."
+msgstr ""
+
+msgid "Starting Receiver..."
+msgstr ""
+
+msgid "Requesting Polkit permission and configuring P2P without stopping NetworkManager."
+msgstr ""
+
+msgid "Starting"
+msgstr ""
+
+msgid "Discoverable as '{}'"
+msgstr ""
+
+msgid "Discoverable: {}"
+msgstr ""
+
+msgid "Waiting for an Android or Windows device to connect via Cast / Wireless Display."
+msgstr ""
+
+msgid "Listening"
+msgstr ""
+
+msgid "Wi-Fi Direct Link Established"
+msgstr ""
+
+msgid "Negotiating IP address with sender device..."
+msgstr ""
+
+msgid "Connecting"
+msgstr ""
+
+msgid "Unknown P2P error"
+msgstr ""
+
+msgid "Miracast Error"
+msgstr ""
+
+msgid "Authentication Cancelled"
+msgstr ""
+
+msgid "Administrator authorization is required to manage the Wi-Fi Direct P2P interface."
+msgstr ""
+
+msgid "Unknown Device"
+msgstr ""
+
+msgid "Incoming Miracast Connection"
+msgstr ""
+
+msgid "'{}' ({}) wants to mirror its screen via {}."
+msgstr ""
+
+msgid "Connecting to {}..."
+msgstr ""
+
+msgid "RTSP"
+msgstr ""
+
+msgid "RTSP Session Error"
+msgstr ""
+
+msgid "Mirroring {} ({})"
+msgstr ""
+
+msgid "Waiting for frames..."
+msgstr ""
+
+msgid "Direct RTSP Connect (LAN / Test)"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Source IP:"
+msgstr ""
+
+msgid "RTSP Port:"
+msgstr ""
+
+msgid "Miracast Diagnostics & Logs"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Miracast screen mirroring is active"
+msgstr ""

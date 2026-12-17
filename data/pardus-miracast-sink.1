@@ -1,0 +1,21 @@
+.TH PARDUS-MIRACAST-SINK 1 "December 2026" "0.1.0" "User Commands"
+.SH NAME
+pardus-miracast-sink \- NetworkManager-compatible Miracast (WFD-Sink) receiver for Pardus
+.SH SYNOPSIS
+.B pardus-miracast-sink
+.SH DESCRIPTION
+.B pardus-miracast-sink
+turns a Pardus desktop computer or ETAP interactive board into a Wi-Fi Display
+(Miracast) receiver (WFD-Sink) compatible with Android Cast / Smart View and
+Windows Wireless Display without stopping NetworkManager.
+.SH FILES
+.TP
+.I /usr/libexec/pardus-miracast-sink/wfd_p2p_daemon.py
+Privileged Polkit helper that manages wpa_supplicant WFDIEs and isolates only
+virtual P2P interfaces from NetworkManager during active receiver sessions.
+.TP
+.I /usr/share/polkit-1/actions/tr.org.pardus.pkexec.pardus-miracast-sink.policy
+Polkit action policy for managing Wi-Fi Direct interfaces.
+.SH SEE ALSO
+.BR wpa_supplicant (8),
+.BR NetworkManager (8)

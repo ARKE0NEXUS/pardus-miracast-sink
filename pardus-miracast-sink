@@ -1,0 +1,16 @@
+#!/usr/bin/python3
+import os
+import sys
+
+APP_DIR = "/usr/share/pardus/pardus-miracast-sink/src"
+DEV_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+
+if os.path.isdir(DEV_DIR):
+    sys.path.insert(0, DEV_DIR)
+else:
+    sys.path.insert(0, APP_DIR)
+
+from Main import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,40 @@
+Source: pardus-miracast-sink
+Section: net
+Priority: optional
+Maintainer: Pardus Community <dev@pardus.org.tr>
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               gettext,
+               python3-all,
+               python3-setuptools
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: pardus-miracast-sink
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         dnsmasq-base,
+         gir1.2-glib-2.0,
+         gir1.2-gst-plugins-base-1.0,
+         gir1.2-gstreamer-1.0,
+         gir1.2-gtk-3.0,
+         gstreamer1.0-gtk3,
+         gstreamer1.0-libav,
+         gstreamer1.0-plugins-bad,
+         gstreamer1.0-plugins-base,
+         gstreamer1.0-plugins-good,
+         iproute2,
+         iw,
+         network-manager,
+         pkexec | policykit-1,
+         python3 (>= 3.9),
+         python3-dbus,
+         python3-gi,
+         wpasupplicant
+Recommends: gstreamer1.0-plugins-ugly,
+            isc-dhcp-client | dhcpcd-base
+Description: Miracast (Wi-Fi Display) receiver for Pardus
+ Pardus Miracast Sink turns a Pardus computer or interactive board into a
+ Wi-Fi Display (WFD) receiver so Android phones, tablets, and Windows PCs
+ can mirror their screen and audio wirelessly without stopping NetworkManager.

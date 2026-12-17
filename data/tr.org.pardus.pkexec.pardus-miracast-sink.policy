@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Pardus</vendor>
+  <vendor_url>https://www.pardus.org.tr/</vendor_url>
+
+  <action id="tr.org.pardus.pkexec.miracast-sink">
+    <description>Manage Wi-Fi Direct (Miracast) interface for screen mirroring</description>
+    <description xml:lang="tr">Ekran yansıtma için Wi-Fi Direct (Miracast) arayüzünü yönet</description>
+    <message>Authentication is required to start the Pardus Miracast Wi-Fi Direct receiver.</message>
+    <message xml:lang="tr">Pardus Miracast Wi-Fi Direct alıcısını başlatmak için yetkilendirme gerekiyor.</message>
+    <icon_name>tr.org.pardus.miracast-sink</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/pardus-miracast-sink/wfd_p2p_daemon.py</annotate>
+  </action>
+</policyconfig>

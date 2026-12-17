@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>tr.org.pardus.miracast-sink</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Pardus Miracast Receiver</name>
+  <name xml:lang="tr">Pardus Miracast Alıcı</name>
+  <summary>Receive wireless screen mirroring via Miracast (WFD-Sink)</summary>
+  <summary xml:lang="tr">Miracast (WFD-Sink) ile kablosuz ekran yansıtma alın</summary>
+  <description>
+    <p>
+      Pardus Miracast Receiver (WFD-Sink) turns your Pardus computer or interactive
+      board into a wireless display receiver compatible with Android Cast / Smart View
+      and Windows Wireless Display, while keeping NetworkManager Wi-Fi connections intact.
+    </p>
+    <p xml:lang="tr">
+      Pardus Miracast Alıcı (WFD-Sink), NetworkManager Wi-Fi bağlantınızı bozmadan
+      Pardus bilgisayarınızı veya etkileşimli tahtanızı Android Ekran Yansıt / Smart View
+      ve Windows Kablosuz Ekran uyumlu bir alıcıya dönüştürür.
+    </p>
+  </description>
+  <launchable type="desktop-id">tr.org.pardus.miracast-sink.desktop</launchable>
+  <developer id="tr.org.pardus">
+    <name>Pardus Community</name>
+  </developer>
+  <url type="homepage">https://www.pardus.org.tr</url>
+  <provides>
+    <binary>pardus-miracast-sink</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-17"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

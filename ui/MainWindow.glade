@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk+" version="3.24"/>
+
+  <object class="GtkPopover" id="menu_popover">
+    <property name="can-focus">False</property>
+    <child>
+      <object class="GtkBox">
+        <property name="visible">True</property>
+        <property name="margin-start">8</property>
+        <property name="margin-end">8</property>
+        <property name="margin-top">8</property>
+        <property name="margin-bottom">8</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">4</property>
+        <child>
+          <object class="GtkModelButton" id="menu_trusted_button">
+            <property name="visible">True</property>
+            <property name="text" translatable="yes">Trusted Devices...</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkModelButton" id="menu_direct_button">
+            <property name="visible">True</property>
+            <property name="text" translatable="yes">Direct Connect (LAN / Test)...</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkModelButton" id="menu_logs_button">
+            <property name="visible">True</property>
+            <property name="text" translatable="yes">Diagnostics &amp; Logs...</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkSeparator">
+            <property name="visible">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkModelButton" id="menu_about_button">
+            <property name="visible">True</property>
+            <property name="text" translatable="yes">About</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkPopover" id="volume_popover">
+    <property name="can-focus">False</property>
+    <child>
+      <object class="GtkBox">
+        <property name="visible">True</property>
+        <property name="margin-start">12</property>
+        <property name="margin-end">12</property>
+        <property name="margin-top">10</property>
+        <property name="margin-bottom">10</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">8</property>
+        <child>
+          <object class="GtkScale" id="volume_scale">
+            <property name="visible">True</property>
+            <property name="width-request">160</property>
+            <property name="draw-value">True</property>
+          </object>
+        </child>
+        <child>
+          <object class="GtkCheckButton" id="mute_check">
+            <property name="visible">True</property>
+            <property name="label" translatable="yes">Mute Audio</property>
+          </object>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkApplicationWindow" id="main_window">
+    <property name="can-focus">False</property>
+    <property name="default-width">920</property>
+    <property name="default-height">640</property>
+    <property name="icon-name">tr.org.pardus.miracast-sink</property>
+    <child type="titlebar">
+      <object class="GtkHeaderBar" id="header_bar">
+        <property name="visible">True</property>
+        <property name="show-close-button">True</property>
+        <property name="title" translatable="yes">Pardus Miracast Receiver</property>
+        <property name="subtitle" translatable="yes">WFD-Sink · NetworkManager Compatible</property>
+        <child>
+          <object class="GtkButton" id="toggle_button">
+            <property name="visible">True</property>
+            <property name="label" translatable="yes">Start Receiver</property>
+            <style>
+              <class name="suggested-action"/>
+            </style>
+          </object>
+        </child>
+        <child>
+          <object class="GtkMenuButton" id="menu_button">
+            <property name="visible">True</property>
+            <property name="popover">menu_popover</property>
+            <child>
+              <object class="GtkImage">
+                <property name="visible">True</property>
+                <property name="icon-name">open-menu-symbolic</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="pack-type">end</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkButton" id="fullscreen_button">
+            <property name="visible">True</property>
+            <property name="sensitive">False</property>
+            <property name="tooltip-text" translatable="yes">Fullscreen (F11)</property>
+            <child>
+              <object class="GtkImage">
+                <property name="visible">True</property>
+                <property name="icon-name">view-fullscreen-symbolic</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="pack-type">end</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkMenuButton" id="volume_button">
+            <property name="visible">True</property>
+            <property name="popover">volume_popover</property>
+            <property name="tooltip-text" translatable="yes">Audio Volume</property>
+            <child>
+              <object class="GtkImage">
+                <property name="visible">True</property>
+                <property name="icon-name">audio-volume-high-symbolic</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="pack-type">end</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+    <child>
+      <object class="GtkStack" id="main_stack">
+        <property name="visible">True</property>
+        <property name="transition-type">crossfade</property>
+        <child>
+          <object class="GtkScrolledWindow" id="setup_scroll">
+            <property name="visible">True</property>
+            <property name="hscrollbar-policy">never</property>
+            <child>
+              <object class="GtkBox" id="setup_root">
+                <property name="visible">True</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">16</property>
+                <property name="margin-start">28</property>
+                <property name="margin-end">28</property>
+                <property name="margin-top">22</property>
+                <property name="margin-bottom">22</property>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="name">setup</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="player_root">
+            <property name="visible">True</property>
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkOverlay" id="video_overlay">
+                <property name="visible">True</property>
+                <property name="vexpand">True</property>
+                <property name="hexpand">True</property>
+                <child>
+                  <object class="GtkEventBox" id="video_event_box">
+                    <property name="visible">True</property>
+                    <property name="vexpand">True</property>
+                    <property name="hexpand">True</property>
+                    <style>
+                      <class name="video-stage"/>
+                    </style>
+                    <child>
+                      <object class="GtkBox" id="video_container">
+                        <property name="visible">True</property>
+                        <property name="orientation">vertical</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child type="overlay">
+                  <object class="GtkRevealer" id="touch_hud_revealer">
+                    <property name="visible">True</property>
+                    <property name="halign">center</property>
+                    <property name="valign">end</property>
+                    <property name="margin-bottom">22</property>
+                    <property name="transition-type">slide-up</property>
+                    <property name="reveal-child">False</property>
+                    <child>
+                      <object class="GtkBox" id="touch_hud">
+                        <property name="visible">True</property>
+                        <property name="orientation">horizontal</property>
+                        <property name="spacing">8</property>
+                        <style>
+                          <class name="touch-hud"/>
+                        </style>
+                        <child>
+                          <object class="GtkButton" id="hud_exit_fs_button">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Exit Fullscreen</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="hud_rotate_button">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Rotate</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="hud_idr_button">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Refresh Frame</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="hud_mute_button">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Mute</property>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="hud_disconnect_button">
+                            <property name="visible">True</property>
+                            <property name="label" translatable="yes">Disconnect</property>
+                            <style>
+                              <class name="destructive-action"/>
+                            </style>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkBox" id="player_bar">
+                <property name="visible">True</property>
+                <property name="orientation">horizontal</property>
+                <property name="spacing">12</property>
+                <style>
+                  <class name="player-bar"/>
+                </style>
+                <child>
+                  <object class="GtkLabel" id="stream_info_label">
+                    <property name="visible">True</property>
+                    <property name="hexpand">True</property>
+                    <property name="xalign">0</property>
+                    <property name="label">—</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="rotate_button">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Rotate</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="idr_button">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Refresh Frame (IDR)</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton" id="disconnect_button">
+                    <property name="visible">True</property>
+                    <property name="label" translatable="yes">Disconnect</property>
+                    <style>
+                      <class name="destructive-action"/>
+                    </style>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+          <packing>
+            <property name="name">player</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+  </object>
+
+  <object class="GtkAboutDialog" id="about_dialog">
+    <property name="program-name" translatable="yes">Pardus Miracast Receiver</property>
+    <property name="comments" translatable="yes">NetworkManager-compatible Wi-Fi Display (Miracast WFD-Sink) receiver for Pardus.</property>
+    <property name="website">https://www.pardus.org.tr</property>
+    <property name="license-type">gpl-3-0</property>
+    <property name="logo-icon-name">tr.org.pardus.miracast-sink</property>
+  </object>
+</interface>

@@ -1,0 +1,12 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+override_dh_auto_test:
+	# Tests run explicitly via pytest in CI/dev
+
+execute_after_dh_fixperms:
+	find debian/pardus-miracast-sink/usr/share -type f -exec chmod 0644 {} +
+	chmod 0755 debian/pardus-miracast-sink/usr/bin/pardus-miracast-sink
+	chmod 0755 debian/pardus-miracast-sink/usr/libexec/pardus-miracast-sink/wfd_p2p_daemon.py

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.mo
+*.deb
+*.buildinfo
+*.changes
+.pytest_cache/
+build/
+dist/
+debian/.debhelper/
+debian/files
+debian/pardus-miracast-sink/
+debian/pardus-miracast-sink.substvars
+debian/debhelper-build-stamp
+src/__version__
+po/*/

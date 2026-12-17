@@ -1,0 +1,7 @@
+pardus-miracast-sink (0.1.0-1) unstable; urgency=medium
+
+  * Initial release: NetworkManager-compatible Wi-Fi Display (Miracast) WFD-Sink
+    for Pardus with wpa_supplicant D-Bus P2P, RTSP M1-M16 engine, and embedded
+    GStreamer GTK 3 viewer.
+
+ -- Pardus Community <dev@pardus.org.tr>  Thu, 17 Dec 2026 18:30:00 +0300

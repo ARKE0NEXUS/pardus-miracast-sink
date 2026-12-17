@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Pardus Miracast Receiver
+Name[tr]=Pardus Miracast Alıcı
+GenericName=Wireless Display Receiver
+GenericName[tr]=Kablosuz Ekran Alıcı
+Comment=Receive wireless screen mirroring from Android and Windows via Miracast (WFD-Sink)
+Comment[tr]=Android ve Windows cihazlardan Miracast (WFD-Sink) ile kablosuz ekran yansıtma alın
+Exec=pardus-miracast-sink
+Icon=tr.org.pardus.miracast-sink
+Terminal=false
+Type=Application
+Categories=AudioVideo;Video;GTK;
+Keywords=miracast;wfd;sink;cast;screen;mirroring;ekran;yansitma;
+StartupNotify=true
+StartupWMClass=tr.org.pardus.miracast-sink
